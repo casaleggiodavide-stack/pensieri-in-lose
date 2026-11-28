@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensieri in lose · Il Cammino di Gianroberto</title>
+<meta name="description" content="La cartina delle lose posate nel Bosco di Gianroberto a Settimo Vittone: per ogni losa la frase, la foto e la posizione.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Stile ripreso dal sito SUM#10 "Il Cammino di Gianroberto": fondo quasi bianco, nero, rosso SUM, titoli in Bebas Neue, testo in Inter.
+   Layout: cartina a sinistra, scheda della losa a destra, elenco sotto. Una seconda vista mostra l'email al partecipante. */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --ink:#1a1a1a; --muted:#6e6e6e;
+  --line:#e0e0e0; --slate:#1f1f1f; --moss:#1a1a1a; --leaf:#e23636;
+  --map:#f0f0f0; --contour:#e0e0e0; --on-slate:#fafafa;
+  --display:"Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"DM Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121212; --surface:#1c1c1c; --ink:#f2f2f2; --muted:#a3a3a3;
+    --line:#333333; --slate:#f2f2f2; --moss:#f2f2f2; --leaf:#ef5350;
+    --map:#1c1c1c; --contour:#333; --on-slate:#121212; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121212; --surface:#1c1c1c; --ink:#f2f2f2; --muted:#a3a3a3;
+  --line:#333333; --slate:#f2f2f2; --moss:#f2f2f2; --leaf:#ef5350;
+  --map:#1c1c1c; --contour:#333; --on-slate:#121212; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--moss)}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+
+header{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 6px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,62px);line-height:1;margin:0;text-wrap:balance}
+.lede{max-width:52ch;color:var(--muted);margin:10px 0 0}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--slate);color:var(--on-slate)}
+
+.notice{display:flex;gap:10px;align-items:baseline;font-size:13.5px;color:var(--muted);padding:4px 0 4px 12px;margin:0 0 20px}
+.notice b{color:var(--ink);font-weight:600}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.mapcard{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.mapcard svg{display:block;width:100%;height:auto}
+.maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--muted)}
+.maphead strong{color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:11px;border-radius:2px 5px 2px 2px;background:var(--slate);display:inline-block}
+.sw.todo{background:none;border:1.5px dashed var(--slate)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:5px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--slate);color:var(--on-slate)}
+.mapnote{margin:0;padding:9px 16px;font-size:12.5px;color:var(--muted);background:var(--surface);border-top:1px solid var(--line)}
+.pin{cursor:pointer}
+.pin .tile{fill:#3b474c;stroke:#fff;stroke-width:2.5}
+.pin.todo .tile{fill:#fff;stroke:#3b474c;stroke-dasharray:5 3;stroke-width:2}
+.pin text{font-family:var(--mono);font-size:21px;font-weight:500;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin.todo text{fill:#3b474c}
+.pin.sel .tile{fill:var(--leaf);stroke:var(--leaf);stroke-dasharray:none}
+.pin.sel text{fill:#fff}
+.pin .halo{fill:var(--leaf);opacity:0}
+.pin.sel .halo{opacity:.2}
+.trail{fill:none;stroke:var(--moss);stroke-width:3;stroke-dasharray:2 9;stroke-linecap:round}
+.contour{fill:none;stroke:var(--contour);stroke-width:1}
+.tree{fill:var(--moss);opacity:.22}
+.maplabel{font-family:var(--mono);font-size:16px;fill:var(--muted)}
+
+.list{margin:0;padding:0;list-style:none;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.list li+li{border-top:1px solid var(--line)}
+.list button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:11px 14px}
+.list button:hover{background:var(--bg)}
+.list button[aria-current="true"]{background:var(--bg);box-shadow:inset 3px 0 0 var(--leaf)}
+.num{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.q{font-family:var(--display);font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.who{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted);margin-top:2px}
+.pill{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{background:var(--moss);border-color:var(--moss);color:var(--on-slate)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:sticky;top:16px}
+@media (max-width:880px){.card{position:static}}
+.photo{position:relative;background:var(--slate);aspect-ratio:4/3}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--on-slate);font-size:14px;text-align:center;padding:20px}
+.thumbs{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.thumbs button{border:2px solid transparent;border-radius:6px;padding:0;background:none;width:58px;height:58px;overflow:hidden}
+.thumbs button[aria-pressed="true"]{border-color:var(--leaf)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.body{padding:20px 22px 22px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.meta .num{font-size:13px;letter-spacing:.06em}
+blockquote{font-family:var(--display);font-size:clamp(27px,3.2vw,34px);line-height:1.12;margin:0 0 10px;text-wrap:balance}
+.author{color:var(--muted);margin:0 0 18px}
+.author b{color:var(--ink);font-weight:600}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14.5px}
+dt{color:var(--muted)}
+dd{margin:0}
+.coord{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums}
+.coord small{display:block;color:var(--muted);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:9px;border:1px solid var(--slate);background:var(--slate);color:var(--on-slate);font-weight:600;font-size:14px;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.08)}
+
+/* email */
+.mailwrap{max-width:660px;margin:0 auto}
+.mailmeta{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 0 0;border-bottom:0;padding:14px 18px;font-size:13.5px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.mailmeta span:nth-child(odd){color:var(--muted)}
+.mailmeta .subj{font-weight:700;font-size:15px}
+.mail{background:var(--surface);border:1px solid var(--line);border-radius:0 0 14px 14px;overflow:hidden}
+.mail .top{background:var(--slate);color:var(--on-slate);padding:22px 28px}
+.mail .top p{margin:0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.mail .top h2{font-family:var(--display);font-weight:400;font-size:32px;line-height:1.05;margin:6px 0 0}
+.mail .in{padding:24px 28px 28px}
+.mail .in p{margin:0 0 14px;max-width:60ch}
+.mail figure{margin:6px 0 18px}
+.mail figure img{border-radius:8px;width:100%}
+.mail .quote{font-family:var(--display);font-size:26px;line-height:1.15;padding-left:16px;margin:0 0 18px}
+.mail .quote cite{display:block;font-family:var(--body);font-style:normal;font-size:14px;color:var(--muted);margin-top:6px}
+.mail table{border-collapse:collapse;width:100%;font-size:14.5px;margin:0 0 18px}
+.mail td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+.mail td:first-child{color:var(--muted);width:38%;padding-right:12px}
+.mail .sign{color:var(--muted);font-size:14px;margin-top:18px}
+.mailtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.pin .tile,.tabs button{transition:fill .15s,background .15s}}
+
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.grid.wide .card{position:static}
+.tappa circle{fill:#f5e400;stroke:#5c5500;stroke-width:2}
+.tappa text{font-family:var(--mono);font-weight:500;fill:#2b2800;text-anchor:middle;dominant-baseline:central}
+.walk{fill:none;stroke:#f5e400;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round;opacity:.85}
+.pin circle.dot{fill:#2f3a3f;stroke:#fff;stroke-width:2.5}
+.pin.warn circle.dot{fill:#fff;stroke:#2f3a3f;stroke-dasharray:5 3}
+.pin.warn text{fill:#2f3a3f}
+.pin.sel circle.dot{fill:var(--leaf);stroke:#fff;stroke-dasharray:none}
+.pin.sel text{fill:#fff}
+.lead{stroke:#fff;stroke-width:1.5;opacity:.75}
+.list{margin-top:22px;columns:2 380px;column-gap:0}
+.list li{break-inside:avoid;border-top:1px solid var(--line)}
+.list li+li{border-top:1px solid var(--line)}
+.pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pill.warn{border-color:var(--leaf);color:var(--leaf)}
+.flag{margin:14px 0 0;padding:10px 12px;background:var(--bg);font-size:14px}
+.sw.dot{border-radius:50%;width:13px;height:13px;background:#2f3a3f}
+.sw.dot.warn{background:none;border:1.5px dashed var(--slate)}
+
+/* ---- stile SUM ---- */
+.eyebrow{letter-spacing:.18em;font-weight:500}
+h1{font-size:clamp(56px,9vw,104px);line-height:.9;letter-spacing:.04em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--leaf)}
+.lede{margin-top:14px}
+.tabs{border-radius:6px;padding:0;overflow:hidden;gap:0}
+.tabs button{border-radius:0;padding:10px 16px;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+.notice{border-left:0;padding:0;display:block;font-size:13.5px}
+.notice b{font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:var(--leaf);margin-right:6px}
+.mapcard,.card,.list,.mail,.mailmeta{border-radius:8px}
+.mailmeta{border-radius:8px 8px 0 0}.mail{border-radius:0 0 8px 8px}
+.maphead strong{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.05em;text-transform:uppercase}
+.seg{border-radius:4px}.seg button{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.list button[aria-current="true"]{box-shadow:none;background:var(--bg)}
+.list button[aria-current="true"] .num{color:var(--leaf);font-weight:500}
+.q{font-family:var(--body);font-size:15.5px;font-weight:500;line-height:1.35}
+.who{font-weight:400}
+.pill{border-radius:4px;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px}
+blockquote{font-family:var(--display);font-size:clamp(30px,3.4vw,40px);line-height:1;letter-spacing:.03em;text-transform:uppercase}
+.author b{font-weight:600}
+.meta .num{color:var(--leaf)}
+.flag{border-left:0;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.btn{border-radius:4px;text-transform:uppercase;letter-spacing:.04em;font-size:13px;background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--ink)}
+.mail .top{background:#1a1a1a;color:#fafafa}
+.mail .top h2{font-family:var(--display);font-size:44px;letter-spacing:.04em;text-transform:uppercase;line-height:.95}
+.mail .top h2 em{font-style:normal;color:#e23636}
+.mail .quote{border-left:0;padding-left:0;font-family:var(--display);font-size:32px;line-height:1;letter-spacing:.03em;text-transform:uppercase}
+.mail .quote cite{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}
+.pin circle.dot{fill:#1a1a1a}.pin.warn text{fill:#1a1a1a}.pin.warn circle.dot{stroke:#1a1a1a}
+.pin.sel circle.dot{fill:#e23636}.pin .halo{fill:#e23636}
+.tabs,.notice,#view-email,.legend .warnleg{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Il Cammino di Gianroberto · Settimo Vittone</p>
+      <h1>Pensieri in <em>lose</em></h1>
+      <p class="lede">Lungo il sentiero ogni losa porta una frase scelta da chi l'ha voluta. Tocca una losa sulla cartina per aprire la scheda con foto, posizione e indicazioni.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Viste">
+      <button role="tab" id="tab-cartina" aria-selected="true">Cartina e schede</button>
+      <button role="tab" id="tab-email" aria-selected="false">Email al partecipante</button>
+    </div>
+  </header>
+
+  <p class="notice"><span><b>Bozza di lavoro</b> Foto, frasi e coordinate GPS vengono dalle foto originali del 17 ottobre e del 28 novembre 2026. Sei lose sono pronte ma ancora da posizionare: compaiono in fondo all'elenco e non sulla cartina.</span></p>
+
+  <section id="view-cartina">
+    <div class="grid" id="grid">
+      <div class="mapcard">
+        <div class="maphead">
+          <span><strong>Il Bosco di Gianroberto</strong> · <span id="count"></span></span>
+          <span class="seg"><button id="b-sat" aria-pressed="true">Satellite</button><button id="b-car" aria-pressed="false">Cartina disegnata</button></span>
+          <span class="legend"><span><i class="sw dot"></i>Losa</span><span><i class="sw dot" style="background:#f5e400;border:1.5px solid #6b6300"></i>Tappe</span></span>
+        </div>
+        <svg id="map" viewBox="600 0 900 1280" role="group" aria-label="Cartina delle lose"></svg>
+        <p id="mapnote" class="mapnote"></p>
+      </div>
+      <article class="card" id="card" aria-live="polite"></article>
+    </div>
+    <ol class="list" id="list"></ol>
+  </section>
+
+  <section id="view-email" hidden>
+    <div class="mailwrap">
+      <div class="mailtools">
+        <span>Anteprima dell'email per la losa selezionata. Per cambiarla scegli un'altra losa nella cartina.</span>
+        <button class="btn ghost" id="copymail">Copia il testo</button>
+      </div>
+      <div class="mailmeta">
+        <span>Da</span><span>Associazione Gianroberto Casaleggio</span>
+        <span>A</span><span id="m-to"></span>
+        <span>Oggetto</span><span class="subj" id="m-subj"></span>
+      </div>
+      <div class="mail" id="mail"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// Dati: una riga per losa, in ordine di percorso da nord a sud. Coordinate lette dal GPS delle foto originali.
+const LOSE = [
+  {"n": 1, "lat": 45.54935, "lon": 7.843317, "quota": 503, "dove": "Accanto al cartello della prima tappa della passeggiata.", "foto": [["img/l/1957.jpg", "La losa nel bosco"]], "frase": "Coloro che sognano di giorno sanno molte cose che sfuggono a chi sogna soltanto di notte.", "autore": "Edgar Allan Poe", "dedica": "Francesco Bellocchio", "nome": "Francesco"},
+  {"n": 2, "lat": 45.549289, "lon": 7.843267, "quota": 495, "dove": "A terra, in mezzo all'edera.", "foto": [["img/l/1958.jpg", "La losa nel bosco"]], "frase": "Io preferisco dire sempre quello che penso; gli altri lo possono condividere o confutarlo. È più sportivo così.", "autore": "Gianroberto Casaleggio", "dedica": "Umberto Campagnuolo", "nome": "Umberto"},
+  {"n": 3, "lat": 45.549178, "lon": 7.843253, "quota": 495, "dove": "Appoggiata alla parete di roccia.", "foto": [["img/l/1959.jpg", "La losa nel bosco"]], "frase": "Ci sedemmo dalla parte del torto, visto che tutti gli altri posti erano occupati.", "autore": "Bertolt Brecht", "dedica": "Stefano Del Vecchio", "nome": "Stefano"},
+  {"n": 4, "lat": 45.549233, "lon": 7.843289, "quota": 493, "dove": "Appoggiata alla roccia, tra le foglie.", "foto": [["img/l/1960.jpg", "La losa nel bosco"]], "frase": "Se qualcosa si pone tra me e l'obiettivo, la sposto.", "autore": "Gianroberto Casaleggio", "dedica": "Sergio Venturino", "nome": "Sergio"},
+  {"n": 5, "lat": 45.549228, "lon": 7.843294, "quota": 491, "dove": "Appoggiata alla roccia.", "foto": [["img/l/1961.jpg", "La losa nel bosco"]], "frase": "Un uomo è vecchio solo quando i rimpianti superano i sogni.", "autore": "Albert Einstein", "dedica": "Letizia Olivari", "nome": "Letizia"},
+  {"n": 6, "lat": 45.549225, "lon": 7.843292, "quota": 493, "dove": "Ai piedi della parete di roccia.", "foto": [["img/l/1962.jpg", "La losa nel bosco"]], "frase": "Non riesco a capire perché le persone siano spaventate dalle idee nuove. Io sono terrorizzato da quelle vecchie.", "autore": "John Cage", "dedica": "Mauro Meroni", "nome": "Mauro"},
+  {"n": 7, "lat": 45.549214, "lon": 7.843294, "quota": 493, "dove": "Su un ripiano della roccia.", "foto": [["img/l/1963.jpg", "La losa nel bosco"]], "frase": "Condividi la tua conoscenza, è un modo per raggiungere l'immortalità.", "autore": "Dalai Lama", "dedica": "Pietro Paolo Mancarelli", "nome": "Pietro Paolo"},
+  {"n": 8, "lat": 45.549183, "lon": 7.843236, "quota": 492, "dove": "Appoggiata a un ceppo.", "foto": [["img/l/1964.jpg", "La losa nel bosco"]], "frase": "Essere originale è un pregio, volerlo essere è un difetto.", "autore": "Antoine Chauvilliers", "dedica": "Silvia Corelli", "nome": "Silvia"},
+  {"n": 9, "lat": 45.5491, "lon": 7.843228, "quota": 490, "dove": "A terra, tra le foglie.", "foto": [["img/l/1965.jpg", "La losa nel bosco"]], "frase": "La chiave di tutte le scienze è indiscutibilmente il punto di domanda.", "autore": "Honoré de Balzac", "dedica": "Maurizio Manca", "nome": "Maurizio"},
+  {"n": 10, "lat": 45.549114, "lon": 7.843153, "quota": 487, "dove": "Davanti alla catasta di legna.", "foto": [["img/l/1966.jpg", "La losa nel bosco"]], "frase": "Se avessi otto ore per abbattere un albero, ne passerei sei ad affilare la scure.", "autore": "Abraham Lincoln", "dedica": "Fabio Montuori", "nome": "Fabio"},
+  {"n": 11, "lat": 45.549044, "lon": 7.843225, "quota": 484, "dove": "A terra, tra le foglie secche.", "foto": [["img/l/1967.jpg", "La losa nel bosco"]], "frase": "La severità previene un maggior numero di colpe di quante ne reprima.", "autore": "Napoleone Bonaparte", "dedica": "Paola Colombino", "nome": "Paola"},
+  {"n": 12, "lat": 45.549014, "lon": 7.843206, "quota": 484, "dove": "Ai piedi di un pilastro in pietra.", "foto": [["img/l/1968.jpg", "La losa nel bosco"]], "frase": "Il futuro influenza il presente tanto quanto il passato.", "autore": "Friedrich Nietzsche", "dedica": "Pierpaolo Giovanni Ferrari", "nome": "Pierpaolo Giovanni"},
+  {"n": 13, "lat": 45.548983, "lon": 7.843219, "quota": 487, "dove": "Ai piedi di un albero.", "foto": [["img/l/1969.jpg", "La losa nel bosco"]], "frase": "Non ci opponiamo al progresso, ma al progresso cieco.", "autore": "Serge Latouche", "dedica": "Danilo Rossi", "nome": "Danilo"},
+  {"n": 14, "lat": 45.548953, "lon": 7.843233, "quota": 489, "dove": "Ai piedi di un pilastro in pietra.", "foto": [["img/l/1970.jpg", "La losa nel bosco"]], "frase": "Non dubitate mai che un piccolo gruppo possa cambiare il mondo.", "autore": "Margaret Mead", "dedica": "Sergio Errigo", "nome": "Sergio"},
+  {"n": 15, "lat": 45.548922, "lon": 7.84325, "quota": 487, "dove": "Sotto le bandierine colorate.", "foto": [["img/l/1971.jpg", "La losa nel bosco"]], "frase": "Occhio per occhio… e il mondo diventa cieco.", "autore": "Mahatma Gandhi", "dedica": "Lidia Ronchi", "nome": "Lidia"},
+  {"n": 16, "lat": 45.548953, "lon": 7.843289, "quota": 486, "dove": "A terra, tra le foglie.", "foto": [["img/l/1972.jpg", "La losa nel bosco"]], "frase": "Ci sono due tipi di persone: quelli che fanno il lavoro e quelli che ne prendono il merito.", "autore": "Indira Gandhi", "dedica": "Fabrizio Toro", "nome": "Fabrizio"},
+  {"n": 17, "lat": 45.54895, "lon": 7.843281, "quota": 486, "dove": "A terra, tra le foglie.", "foto": [["img/l/1973.jpg", "La losa nel bosco"]], "frase": "Quello che vediamo dipende principalmente da quello che stiamo cercando.", "autore": "John Lubbock", "dedica": "Silvano Pagliuca", "nome": "Silvano"},
+  {"n": 18, "lat": 45.548828, "lon": 7.843417, "quota": 486, "dove": "Ai piedi di un albero.", "foto": [["img/l/1974.jpg", "La losa nel bosco"]], "frase": "Pensa da uomo d'azione e agisci da uomo di pensiero.", "autore": "Henri Bergson", "dedica": "Mauro Bizzotto", "nome": "Mauro"},
+  {"n": 19, "lat": 45.548714, "lon": 7.843381, "quota": 481, "dove": "A terra, tra le foglie.", "foto": [["img/l/1975.jpg", "La losa nel bosco"]], "frase": "Il tempo è l'unica reale ricchezza di cui disponiamo.", "autore": "Gianroberto Casaleggio", "dedica": "Enrica Segneri", "nome": "Enrica"},
+  {"n": 20, "lat": 45.548711, "lon": 7.84335, "quota": 482, "dove": "A terra, tra l'edera.", "foto": [["img/l/1976.jpg", "La losa nel bosco"]], "frase": "Non esiste vento favorevole per il marinaio che non sa dove andare.", "autore": "Seneca", "dedica": "Gianluca Primi", "nome": "Gianluca"},
+  {"n": 21, "frase": "Per raggiungere un obiettivo bisogna crederci, talvolta in modo irrazionale.", "autore": "Gianroberto Casaleggio", "dedica": "Francesco Eugenio Nasuto", "nome": "Francesco", "lat": 45.548636, "lon": 7.843347, "quota": 483, "dove": "Ai piedi di un albero, sul lato sinistro della scalinata in pietra per chi scende, accanto al corrimano in corda.", "foto": [["img/losa-primo-piano.jpg", "La losa ai piedi dell'albero"], ["img/losa-contesto.jpg", "La losa e la scalinata in pietra"], ["img/scalinata.jpg", "La scalinata vista dall'alto, con la losa a sinistra"], ["img/sentiero.jpg", "Il tratto di sentiero che porta alla losa"]]},
+  {"n": 22, "lat": 45.548631, "lon": 7.8433, "quota": 479, "dove": "Tra le radici di un albero.", "foto": [["img/l/1977.jpg", "La losa nel bosco"]], "frase": "Una persona può credere alle parole. Ma crederà sempre agli esempi.", "autore": "Gianroberto Casaleggio", "dedica": "Gabriella Centomo", "nome": "Gabriella"},
+  {"n": 23, "lat": 45.548522, "lon": 7.843333, "quota": 470, "dove": "Su un ceppo coperto di muschio.", "foto": [["img/l/1978.jpg", "La losa nel bosco"]], "frase": "I nostri sogni e desideri cambiano il mondo.", "autore": "Karl R. Popper", "dedica": "Costanza Adamoli", "nome": "Costanza"},
+  {"n": 24, "lat": 45.548497, "lon": 7.843414, "quota": 468, "dove": "Sotto un masso.", "foto": [["img/l/1979.jpg", "La losa nel bosco"]], "frase": "I giovani hanno più bisogno di esempi che di critiche.", "autore": "Joseph Joubert", "dedica": "Roberto Vigo", "nome": "Roberto"},
+  {"n": 25, "lat": 45.548358, "lon": 7.843778, "quota": 468, "dove": "Sotto un grande masso.", "foto": [["img/l/1980.jpg", "La losa nel bosco"]], "frase": "Ciò che non è utile per l'alveare non lo è neppure per l'ape.", "autore": "Marco Aurelio", "dedica": "Luca Cerquatelli", "nome": "Luca"},
+  {"n": 26, "lat": 45.548294, "lon": 7.843986, "quota": 471, "dove": "Su una roccia, lungo il sentiero.", "foto": [["img/l/1981.jpg", "La losa nel bosco"]], "frase": "Per acquisire il sapere bisogna studiare, ma per acquisire la saggezza bisogna osservare.", "autore": "Marilyn vos Savant", "dedica": "Stefania Bronzo", "nome": "Stefania"},
+  {"n": 27, "lat": 45.54795, "lon": 7.844483, "quota": 467, "dove": "Su un ceppo, davanti al muro a secco.", "foto": [["img/l/1982.jpg", "La losa nel bosco"]], "frase": "Per evitare le critiche non fare nulla, non dire nulla, non essere nulla.", "autore": "Elbert Hubbard", "dedica": "Ilaria Bardone in Gindri", "nome": "Ilaria"},
+  {"n": 28, "lat": 45.549922, "lon": 7.842756, "quota": 494, "dove": "Preparata e in attesa di essere portata sul sentiero.", "foto": [["img/l/1996.jpg", "La losa nel bosco"]], "frase": "La gente comune pensa soltanto a passare il tempo, chi ha ingegno a renderlo utile.", "autore": "Arthur Schopenhauer", "dedica": "Roberto Luttino", "nome": "Roberto", "attesa": true},
+  {"n": 29, "lat": 45.549922, "lon": 7.842756, "quota": 494, "dove": "Preparata e in attesa di essere portata sul sentiero.", "foto": [["img/l/1995.jpg", "La losa nel bosco"]], "frase": "Un uomo non può sentirsi a posto se non ha la propria approvazione.", "autore": "Mark Twain", "dedica": "Maria Patrizia Epifania", "nome": "Maria Patrizia", "attesa": true},
+  {"n": 30, "lat": 45.549903, "lon": 7.842747, "quota": 496, "dove": "Preparata e in attesa di essere portata sul sentiero.", "foto": [["img/l/1997.jpg", "La losa nel bosco"]], "frase": "Scritta coperta dalla terra, da rileggere sul posto", "autore": "", "dedica": "", "verifica": "Losa non leggibile nelle foto: va pulita e riletta.", "attesa": true},
+  {"n": 31, "lat": 45.549908, "lon": 7.842744, "quota": 497, "dove": "Preparata e in attesa di essere portata sul sentiero.", "foto": [["img/l/1999.jpg", "La losa nel bosco"]], "frase": "Il miglior modo per imparare a fare un film è farne uno.", "autore": "Stanley Kubrick", "dedica": "Stefano Pasquato", "nome": "Stefano", "verifica": "Scritta sbiadita: lettura da confermare sul posto.", "attesa": true},
+  {"n": 32, "lat": 45.549917, "lon": 7.842739, "quota": 497, "dove": "Preparata e in attesa di essere portata sul sentiero.", "foto": [["img/l/2001.jpg", "La losa nel bosco"]], "frase": "La noia è la molla prima di qualunque scoperta.", "autore": "Cesare Pavese", "dedica": "Gianni Marsano", "nome": "Gianni", "attesa": true},
+  {"n": 33, "lat": 45.549919, "lon": 7.842764, "quota": 495, "dove": "Preparata e in attesa di essere portata sul sentiero.", "foto": [["img/l/2002.jpg", "La losa nel bosco"]], "frase": "Non ci resta che ridere... fino alle lacrime", "autore": "", "dedica": "", "verifica": "Frase non presente tra le prenotazioni: da chi è questa losa?", "attesa": true}
+];
+const PRENOTATE = 140, POSATE = LOSE.filter(l=>!l.attesa);
+LOSE.splice(0, LOSE.length, ...POSATE); // versione pubblica: solo le lose già posate
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dms = (v, pos, neg) => { const a=Math.abs(v), d=Math.floor(a), m=Math.floor((a-d)*60), s=((a-d)*60-m)*60; return `${d}°${String(m).padStart(2,"0")}'${s.toFixed(1).padStart(4,"0")}" ${v>=0?pos:neg}`; };
+const gmaps = l => `https://www.google.com/maps/search/?api=1&query=${l.lat.toFixed(6)},${l.lon.toFixed(6)}`;
+let current = 21, base = "satellite";
+
+/* ---- cartina ---- */
+const SAT = {z:19, x0:273563, y0:187461};
+const satXY = l => { const n = 2**SAT.z; return [((l.lon+180)/360*n-SAT.x0)*256, ((1-Math.asinh(Math.tan(l.lat*Math.PI/180))/Math.PI)/2*n-SAT.y0)*256]; };
+// Cartoncino: disegno non in scala. Tre punti riconoscibili (cartello della tappa 1, scalinata, capanno vicino alla tappa 7)
+// legano il disegno al GPS: le lose sul cartoncino e le tappe sul satellite sono quindi posizioni indicative.
+const CP = [{lat:45.54935,lon:7.843317,x:507,y:469},{lat:45.548636,lon:7.843347,x:716,y:612},{lat:45.54795,lon:7.844483,x:1168,y:600}];
+const KX = 111320*Math.cos(45.549*Math.PI/180), KY = 110540, O = CP[0];
+const M = l => [(l.lon-O.lon)*KX, (O.lat-l.lat)*KY];
+const AFF = (()=>{ const [,p1,p2]=CP.map(M), det=p1[0]*p2[1]-p2[0]*p1[1], dx1=CP[1].x-O.x, dx2=CP[2].x-O.x, dy1=CP[1].y-O.y, dy2=CP[2].y-O.y;
+  return {a:(dx1*p2[1]-dx2*p1[1])/det, b:(dx2*p1[0]-dx1*p2[0])/det, c:(dy1*p2[1]-dy2*p1[1])/det, d:(dy2*p1[0]-dy1*p2[0])/det}; })();
+const carXY = l => { const [u,v]=M(l); return [O.x+AFF.a*u+AFF.b*v, O.y+AFF.c*u+AFF.d*v]; };
+const carToGeo = (x,y) => { const X=x-O.x, Y=y-O.y, det=AFF.a*AFF.d-AFF.b*AFF.c, u=(AFF.d*X-AFF.b*Y)/det, v=(AFF.a*Y-AFF.c*X)/det; return {lon:O.lon+u/KX, lat:O.lat-v/KY}; };
+const TAPPE = [[507,469],[531,529],[700,577],[740,655],[1021,607],[1156,522],[1138,615],[1085,697],[644,712],[383,657]];
+function spread(pts, D, fixed){ const q = pts.map(p=>p.slice()), n = q.length; fixed.forEach(f=>q.push(f.slice()));
+  for(let k=0;k<300;k++){ for(let i=0;i<n;i++) for(let j=i+1;j<q.length;j++){ let dx=q[j][0]-q[i][0], dy=q[j][1]-q[i][1], d=Math.hypot(dx,dy);
+    if(d<D){ if(d<.01){ dx=Math.cos(i*2.4+j); dy=Math.sin(i*2.4+j); d=1; } const fx=j>=n, m=(D-d)/(fx?1:2)/d; q[i][0]-=dx*m; q[i][1]-=dy*m; if(!fx){ q[j][0]+=dx*m; q[j][1]+=dy*m; } } } }
+  return q.slice(0,n); }
+function drawMap(){
+  const sat = base==="satellite", svg = $("#map"), R = sat ? 17 : 13;
+  $("#grid").classList.toggle("wide",!sat);
+  svg.setAttribute("viewBox", sat ? "560 210 1000 1070" : "30 60 1445 990");
+  let s = sat ? `<image href="img/satellite.jpg" x="0" y="0" width="1792" height="1280"/>` : `<image href="img/cartina-bosco.jpg" x="0" y="0" width="1500" height="1110"/>`;
+  const tp = TAPPE.map(t => sat ? satXY(carToGeo(t[0],t[1])) : t);
+  if(sat){ s += `<polyline class="walk" points="${tp.map(t=>t[0].toFixed(1)+","+t[1].toFixed(1)).join(" ")}"/>`; }
+  tp.forEach((t,i)=>{ s += `<g class="tappa" transform="translate(${t[0].toFixed(1)} ${t[1].toFixed(1)})"><title>Tappa ${i+1} della passeggiata</title><circle r="${sat?19:14}"/><text style="font-size:${sat?19:15}px">${i+1}</text></g>`; });
+  const real = POSATE.map(l => sat ? satXY(l) : carXY(l)), pos = spread(real, R*2+3, tp);
+  POSATE.forEach((l,i)=>{ s += `<line class="lead" x1="${real[i][0].toFixed(1)}" y1="${real[i][1].toFixed(1)}" x2="${pos[i][0].toFixed(1)}" y2="${pos[i][1].toFixed(1)}"/>`; });
+  POSATE.forEach((l,i)=>{ s += `<g class="pin${l.verifica?" warn":""}" data-n="${l.n}" tabindex="0" role="button" aria-label="Losa ${l.n}: ${esc(l.frase)}" transform="translate(${pos[i][0].toFixed(1)} ${pos[i][1].toFixed(1)})"><circle class="halo" r="${R*2}"/><circle class="dot" r="${R}"/><text style="font-size:${R}px">${l.n}</text></g>`; });
+  svg.innerHTML = s;
+  svg.querySelectorAll(".pin").forEach(p=>{ p.classList.toggle("sel",+p.dataset.n===current); const go=()=>select(+p.dataset.n,true); p.addEventListener("click",go); p.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();go();} }); });
+  $("#b-sat").setAttribute("aria-pressed",sat); $("#b-car").setAttribute("aria-pressed",!sat);
+  $("#mapnote").textContent = sat ? "Vista dal satellite, nord in alto. Le lose sono nei punti GPS delle foto; le dieci tappe gialle sono riportate dal cartoncino e hanno posizione indicativa. Immagine: Esri World Imagery (Esri, Maxar, Earthstar Geographics)." : "Cartina disegnata della passeggiata, con le dieci tappe in giallo. Il disegno non è in scala, quindi le posizioni delle lose sono indicative.";
+}
+
+function drawList(){
+  $("#count").textContent = `${POSATE.length} lose posate su ${PRENOTATE} prenotate`;
+  $("#list").innerHTML = LOSE.map(l=>`<li><button data-n="${l.n}"><span class="num">${l.attesa?"·":"n. "+l.n}</span><span class="q">${esc(l.frase)}<span class="who">${esc([l.autore,l.dedica&&"dedicata da "+l.dedica].filter(Boolean).join(" · ")||"Da identificare")}</span></span><span class="pills">${l.attesa?`<span class="pill">Da posizionare</span>`:""}${l.verifica?`<span class="pill warn">Da verificare</span>`:""}</span></button></li>`).join("");
+  $("#list").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ select(+b.dataset.n,true); $("#card").scrollIntoView({block:"nearest",behavior:"smooth"}); }));
+}
+
+function drawCard(){
+  const l = LOSE.find(x=>x.n===current), f = l.foto||[];
+  $("#card").innerHTML = `
+    <div class="photo"><img id="big" src="${f[0][0]}" alt="${esc(f[0][1])}"></div>
+    ${f.length>1?`<div class="thumbs">${f.map((p,i)=>`<button aria-pressed="${i===0}" data-i="${i}" aria-label="${esc(p[1])}"><img src="${p[0]}" alt=""></button>`).join("")}</div>`:""}
+    <div class="body">
+      <div class="meta"><span class="num">${l.attesa?"LOSA DA POSIZIONARE":"LOSA N. "+l.n+" DI "+POSATE.length}</span>${l.verifica?`<span class="pill warn">Da verificare</span>`:""}</div>
+      <blockquote>${l.autore||l.dedica?"«"+esc(l.frase)+"»":esc(l.frase)}</blockquote>
+      ${l.autore?`<p class="author"><b>${esc(l.autore)}</b></p>`:""}
+      <dl>
+        ${l.dedica?`<dt>Dedicata da</dt><dd>${esc(l.dedica)}</dd>`:""}
+        ${l.attesa?"":`<dt>Coordinate</dt><dd class="coord">${dms(l.lat,"N","S")} &nbsp;${dms(l.lon,"E","O")}<small>${l.lat.toFixed(6)}, ${l.lon.toFixed(6)} · dal GPS della foto</small></dd>
+        <dt>Quota</dt><dd>circa ${l.quota} m</dd>`}
+        <dt>${l.attesa?"Stato":"Come trovarla"}</dt><dd>${esc(l.dove)}</dd>
+      </dl>
+      ${l.verifica?`<p class="flag">${esc(l.verifica)}</p>`:""}
+      ${l.attesa?"":`<div class="actions">
+        <a class="btn" href="${gmaps(l)}" target="_blank" rel="noopener">Apri in Google Maps</a>
+        <button class="btn ghost" id="copyc">Copia le coordinate</button>
+      </div>`}
+    </div>`;
+  $("#card").querySelectorAll(".thumbs button").forEach(b=>b.addEventListener("click",()=>{ const p=f[+b.dataset.i]; $("#big").src=p[0]; $("#big").alt=p[1]; $("#card").querySelectorAll(".thumbs button").forEach(x=>x.setAttribute("aria-pressed",x===b)); }));
+  $("#copyc")&&$("#copyc").addEventListener("click",e=>copy(`${l.lat.toFixed(6)}, ${l.lon.toFixed(6)}`,e.currentTarget,"Copia le coordinate"));
+}
+
+function copy(text,btn,label){ const done=t=>{btn.textContent=t; setTimeout(()=>btn.textContent=label,1600);};
+  try{ navigator.clipboard.writeText(text).then(()=>done("Copiato"),()=>done("Copia non riuscita")); }catch(e){ done("Copia non riuscita"); } }
+
+function select(n,setHash){
+  current = n;
+  document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("sel",+p.dataset.n===n));
+  document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-current",+b.dataset.n===n));
+  drawCard(); drawMail();
+  if(setHash){ try{ history.replaceState(null,"","#losa-"+n); }catch(e){ location.hash="losa-"+n; } }
+}
+
+/* ---- email: anteprima per la losa selezionata ---- */
+function drawMail(){
+  const l = LOSE.find(x=>x.n===current);
+  if(!l.dedica||l.attesa){ $("#m-to").textContent=l.dedica||"(nessun destinatario)"; $("#m-subj").textContent=""; $("#mail").innerHTML=`<div class="in" id="mailtext"><p>${l.attesa?"Questa losa è ancora da posizionare: l'email con foto e coordinate parte dopo la posa.":"Questa losa non ha ancora un destinatario."} ${esc(l.verifica||"")}</p></div>`; return; }
+  $("#m-to").textContent = l.dedica;
+  $("#m-subj").textContent = "La tua losa è nel bosco: ecco dove trovarla";
+  $("#mail").innerHTML = `
+    <div class="top"><p>Il Cammino di Gianroberto · Pensieri in lose</p><h2>La tua <em>losa</em> è al suo posto</h2></div>
+    <div class="in" id="mailtext">
+      <p>Ciao ${esc(l.nome)},</p>
+      <p>la losa con la frase che hai scelto è stata posata lungo il sentiero nel Bosco di Gianroberto, a Settimo Vittone. Te la mostriamo qui sotto, insieme alle indicazioni per raggiungerla.</p>
+      <figure><img src="${l.foto[0][0]}" alt="La losa di ${esc(l.dedica)} nel bosco"></figure>
+      <p class="quote">«${esc(l.frase)}»<cite>${esc(l.autore)}</cite></p>
+      <table>
+        <tr><td>La tua losa</td><td>N. ${l.n} del percorso</td></tr>
+        <tr><td>Coordinate GPS</td><td class="coord">${l.lat.toFixed(6)}, ${l.lon.toFixed(6)}<br>${dms(l.lat,"N","S")} ${dms(l.lon,"E","O")}</td></tr>
+        <tr><td>Come trovarla</td><td>${esc(l.dove)}</td></tr>
+      </table>
+      <div class="actions">
+        <a class="btn" href="#losa-${l.n}">Apri la scheda con foto e cartina</a>
+        <a class="btn ghost" href="${gmaps(l)}" target="_blank" rel="noopener">Apri in Google Maps</a>
+      </div>
+      <p style="margin-top:20px">Quando passi a trovarla, mandaci una foto: la aggiungiamo alla scheda della tua losa.</p>
+      <p>Grazie per aver contribuito al percorso.</p>
+      <p class="sign">Davide Casaleggio<br>Associazione Gianroberto Casaleggio</p>
+    </div>`;
+}
+$("#copymail").addEventListener("click",e=>copy(($("#m-subj").textContent?"Oggetto: "+$("#m-subj").textContent+"\n\n":"")+$("#mailtext").innerText,e.currentTarget,"Copia il testo"));
+
+/* ---- viste e indirizzo ---- */
+function show(view){
+  const mail = view==="email";
+  $("#view-email").hidden = !mail; $("#view-cartina").hidden = mail;
+  $("#tab-email").setAttribute("aria-selected",mail); $("#tab-cartina").setAttribute("aria-selected",!mail);
+}
+function route(){
+  const h = location.hash.slice(1), m = /^losa-(\d+)$/.exec(h);
+  
+  show("cartina");
+  if(m && LOSE.some(l=>l.n===+m[1])) select(+m[1],false);
+}
+$("#tab-cartina").addEventListener("click",()=>{ location.hash="losa-"+current; });
+$("#tab-email").addEventListener("click",()=>{ location.hash="email"; });
+$("#b-sat").addEventListener("click",()=>{base="satellite";drawMap();});
+$("#b-car").addEventListener("click",()=>{base="cartoncino";drawMap();});
+window.addEventListener("hashchange",route);
+
+drawMap(); drawList(); select(current,false); route();
+</script>
+</body>
+</html>
