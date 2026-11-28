@@ -139,8 +139,10 @@ dd{margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:no-preference){.pin .tile,.tabs button{transition:fill .15s,background .15s}}
 
-.grid.wide{grid-template-columns:minmax(0,1fr)}
-.grid.wide .card{position:static}
+.grid.drawn{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+@media (max-width:880px){.grid.drawn{grid-template-columns:minmax(0,1fr)}}
+.grid.drawn .card .photo{aspect-ratio:3/2}
+.grid.drawn blockquote{font-size:clamp(24px,2.4vw,32px)}
 .tappa circle{fill:#f5e400;stroke:#5c5500;stroke-width:2}
 .tappa text{font-family:var(--mono);font-weight:500;fill:#2b2800;text-anchor:middle;dominant-baseline:central}
 .walk{fill:none;stroke:#f5e400;stroke-width:3;stroke-dasharray:3 9;stroke-linecap:round;opacity:.85}
@@ -305,13 +307,13 @@ function spread(pts, D, fixed){ const q = pts.map(p=>p.slice()), n = q.length; f
     if(d<D){ if(d<.01){ dx=Math.cos(i*2.4+j); dy=Math.sin(i*2.4+j); d=1; } const fx=j>=n, m=(D-d)/(fx?1:2)/d; q[i][0]-=dx*m; q[i][1]-=dy*m; if(!fx){ q[j][0]+=dx*m; q[j][1]+=dy*m; } } } }
   return q.slice(0,n); }
 function drawMap(){
-  const sat = base==="satellite", svg = $("#map"), R = sat ? 17 : 13;
-  $("#grid").classList.toggle("wide",!sat);
+  const sat = base==="satellite", svg = $("#map"), R = sat ? 17 : 17;
+  $("#grid").classList.toggle("drawn",!sat);
   svg.setAttribute("viewBox", sat ? "560 210 1000 1070" : "30 60 1445 990");
   let s = sat ? `<image href="img/satellite.jpg" x="0" y="0" width="1792" height="1280"/>` : `<image href="img/cartina-bosco.jpg" x="0" y="0" width="1500" height="1110"/>`;
   const tp = TAPPE.map(t => sat ? satXY(carToGeo(t[0],t[1])) : t);
   if(sat){ s += `<polyline class="walk" points="${tp.map(t=>t[0].toFixed(1)+","+t[1].toFixed(1)).join(" ")}"/>`; }
-  tp.forEach((t,i)=>{ s += `<g class="tappa" transform="translate(${t[0].toFixed(1)} ${t[1].toFixed(1)})"><title>Tappa ${i+1} della passeggiata</title><circle r="${sat?19:14}"/><text style="font-size:${sat?19:15}px">${i+1}</text></g>`; });
+  tp.forEach((t,i)=>{ s += `<g class="tappa" transform="translate(${t[0].toFixed(1)} ${t[1].toFixed(1)})"><title>Tappa ${i+1} della passeggiata</title><circle r="${sat?19:17}"/><text style="font-size:${sat?19:17}px">${i+1}</text></g>`; });
   const real = POSATE.map(l => sat ? satXY(l) : carXY(l)), pos = spread(real, R*2+3, tp);
   POSATE.forEach((l,i)=>{ s += `<line class="lead" x1="${real[i][0].toFixed(1)}" y1="${real[i][1].toFixed(1)}" x2="${pos[i][0].toFixed(1)}" y2="${pos[i][1].toFixed(1)}"/>`; });
   POSATE.forEach((l,i)=>{ s += `<g class="pin${l.verifica?" warn":""}" data-n="${l.n}" tabindex="0" role="button" aria-label="Losa ${l.n}: ${esc(l.frase)}" transform="translate(${pos[i][0].toFixed(1)} ${pos[i][1].toFixed(1)})"><circle class="halo" r="${R*2}"/><circle class="dot" r="${R}"/><text style="font-size:${R}px">${l.n}</text></g>`; });
