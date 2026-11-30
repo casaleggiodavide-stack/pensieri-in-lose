@@ -193,6 +193,15 @@ blockquote{font-family:var(--display);font-size:clamp(30px,3.4vw,40px);line-heig
 .pin circle.dot{fill:#1a1a1a}.pin.warn text{fill:#1a1a1a}.pin.warn circle.dot{stroke:#1a1a1a}
 .pin.sel circle.dot{fill:#e23636}.pin .halo{fill:#e23636}
 .tabs,.notice,#view-email,.legend .warnleg{display:none!important}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 14px;margin:0 0 18px}
+.search:focus-within{border-color:var(--ink)}
+.search svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);padding:13px 0;outline:none}
+.search input::placeholder{color:var(--muted)}
+#qcount{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pin.dim{opacity:.15}
+.list li.hide{display:none}
 </style>
 </head>
 <body>
@@ -212,6 +221,12 @@ blockquote{font-family:var(--display);font-size:clamp(30px,3.4vw,40px);line-heig
   <p class="notice"><span><b>Bozza di lavoro</b> Foto, frasi e coordinate GPS vengono dalle foto originali del 17 ottobre e del 28 novembre 2026. Sei lose sono pronte ma ancora da posizionare: compaiono in fondo all'elenco e non sulla cartina.</span></p>
 
   <section id="view-cartina">
+    <div class="search" role="search">
+      <label for="q" class="sr">Cerca una losa</label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input id="q" type="search" placeholder="Cerca una frase, un autore, un nome o un numero" autocomplete="off" spellcheck="false">
+      <span id="qcount" aria-live="polite"></span>
+    </div>
     <div class="grid" id="grid">
       <div class="mapcard">
         <div class="maphead">
@@ -349,12 +364,13 @@ function drawMap(){
   svg.innerHTML = s;
   svg.querySelectorAll(".pin").forEach(p=>{ p.classList.toggle("sel",+p.dataset.n===current); const go=()=>select(+p.dataset.n,true); p.addEventListener("click",go); p.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();go();} }); });
   $("#b-sat").setAttribute("aria-pressed",sat); $("#b-car").setAttribute("aria-pressed",!sat);
+  applyFilter();
   $("#mapnote").textContent = sat ? "Vista dal satellite, nord in alto. Le lose sono nei punti GPS delle foto; le dieci tappe gialle sono riportate dal cartoncino e hanno posizione indicativa. Immagine: Esri World Imagery (Esri, Maxar, Earthstar Geographics)." : "Cartina disegnata della passeggiata, con le dieci tappe in giallo. Il disegno non è in scala, quindi le posizioni delle lose sono indicative.";
 }
 
 function drawList(){
   $("#count").textContent = `${POSATE.length} lose posate su ${PRENOTATE} prenotate`;
-  $("#list").innerHTML = LOSE.map(l=>`<li><button data-n="${l.n}"><span class="num">${l.attesa?"·":"n. "+l.n}</span><span class="q">${esc(l.frase)}<span class="who">${esc([l.autore,l.dedica&&"dedicata da "+l.dedica].filter(Boolean).join(" · ")||"Da identificare")}</span></span><span class="pills">${l.attesa?`<span class="pill">Da posizionare</span>`:""}${l.verifica?`<span class="pill warn">Da verificare</span>`:""}</span></button></li>`).join("");
+  $("#list").innerHTML = LOSE.map(l=>`<li data-n="${l.n}"><button data-n="${l.n}"><span class="num">${l.attesa?"·":"n. "+l.n}</span><span class="q">${esc(l.frase)}<span class="who">${esc([l.autore,l.dedica&&"dedicata da "+l.dedica].filter(Boolean).join(" · ")||"Da identificare")}</span></span><span class="pills">${l.attesa?`<span class="pill">Da posizionare</span>`:""}${l.verifica?`<span class="pill warn">Da verificare</span>`:""}</span></button></li>`).join("");
   $("#list").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ select(+b.dataset.n,true); $("#card").scrollIntoView({block:"nearest",behavior:"smooth"}); }));
 }
 
@@ -441,7 +457,26 @@ $("#b-sat").addEventListener("click",()=>{base="satellite";drawMap();});
 $("#b-car").addEventListener("click",()=>{base="cartoncino";drawMap();});
 window.addEventListener("hashchange",route);
 
-drawMap(); drawList(); select(current,false); route();
+/* ---- ricerca ---- */
+const norm = t => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").toLowerCase();
+const IDX = new Map(LOSE.map(l=>[l.n, norm([l.frase,l.autore,l.dedica,l.dove].join(" "))]));
+let hits = null;
+function applyFilter(){
+  const q = norm(($("#q")||{}).value).trim();
+  if(!q){ hits = null; }
+  else { const words = q.split(/\s+/), num = /^\d+$/.test(q) ? +q : null;
+    hits = new Set(LOSE.filter(l => num!==null ? l.n===num : words.every(w => IDX.get(l.n).includes(w))).map(l=>l.n)); }
+  document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("dim", !!hits && !hits.has(+p.dataset.n)));
+  document.querySelectorAll("#list li").forEach(li=>li.classList.toggle("hide", !!hits && !hits.has(+li.dataset.n)));
+  const c = $("#qcount"); if(c) c.textContent = hits ? (hits.size===1 ? "1 losa" : hits.size+" lose") : "";
+}
+$("#q").addEventListener("input", applyFilter);
+$("#q").addEventListener("keydown", e=>{
+  if(e.key==="Enter" && hits && hits.size){ e.preventDefault(); const first = LOSE.find(l=>hits.has(l.n)); select(first.n,true); $("#card").scrollIntoView({block:"nearest",behavior:"smooth"}); }
+  if(e.key==="Escape"){ e.target.value=""; applyFilter(); }
+});
+
+drawMap(); drawList(); select(current,false); route(); applyFilter();
 </script>
 </body>
 </html>
